@@ -33,7 +33,7 @@ Các file `.pkl` được tạo trong quá trình huấn luyện mô hình. Nế
 
 ## 3. Dữ liệu
 
-Sử dụng bộ dữ liệu `diabetes_100k.csv` phục vụ huấn luyện và đánh giá mô hình.
+Sử dụng bộ dữ liệu tại [Bộ dữ liệu](https://www.kaggle.com/datasets/mobeenfatimah/diabetes-risk-prediction-dataset-50k-patients) phục vụ huấn luyện và đánh giá mô hình.
 
 Đặt file dữ liệu tại đường dẫn được khai báo trong notebook, hoặc cập nhật đường dẫn cho phù hợp với máy tính.
 
@@ -43,7 +43,7 @@ Clone repository:
 
 ```bash
 git clone <repository-url>
-cd Diabetes_Predict_ML
+cd Project_DL_FINAL_HTTM
 ```
 
 Tạo môi trường ảo:

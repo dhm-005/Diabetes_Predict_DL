@@ -1,442 +1,347 @@
 <!DOCTYPE html>
-
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Dự đoán nguy cơ tiểu đường</title>
+    <title>Dự đoán Nguy cơ Tiểu đường (4 Mô hình)</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        :root {
+            --sky: #cfeeff;
+            --sky-strong: #89bff5;
+            --lavender: #dcd8ff;
+            --purple: #8374d8;
+            --purple-dark: #5d52a8;
+            --ink: #26324a;
+            --muted: #687790;
+            --white: #ffffff;
+            --border: #dfe7f5;
         }
-
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
             min-height: 100vh;
-            background: #f4f7fb;
-            color: #1f2937;
+            margin: 0;
+            padding: 32px 18px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(207,238,255,.95), transparent 36%),
+                radial-gradient(circle at bottom right, rgba(220,216,255,.9), transparent 38%),
+                #f8fbff;
         }
-
-        /* =========================
-    HEADER
-    ========================= */
-
-        header {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            padding: 35px 20px 70px;
-            text-align: center;
+        .page { max-width: 980px; margin: 0 auto; }
+        .hero {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+            padding: 28px 32px;
+            border: 1px solid rgba(137,191,245,.35);
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255,255,255,.94), rgba(226,241,255,.92));
+            box-shadow: 0 18px 45px rgba(93,82,168,.10);
         }
-
-        header h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            right: -70px;
+            top: -90px;
+            border-radius: 50%;
+            background: rgba(220,216,255,.75);
         }
-
-        header p {
-            font-size: 1rem;
-            opacity: 0.9;
-            max-width: 650px;
-            margin: auto;
-            line-height: 1.6;
-        }
-
-        /* =========================
-    MAIN CONTAINER
-    ========================= */
-
-        .container {
-            max-width: 900px;
-            margin: -40px auto 40px;
-            padding: 0 20px;
-        }
-
-        .form-card {
-            background: white;
-            border-radius: 16px;
-            padding: 35px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .form-card h2 {
-            margin-bottom: 8px;
-            font-size: 1.5rem;
-        }
-
-        .form-description {
-            color: #6b7280;
-            margin-bottom: 30px;
-            line-height: 1.5;
-        }
-
-        /* =========================
-    FORM GRID
-    ========================= */
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 22px;
-        }
-
-        .form-group {
+        h1 { margin: 0 0 8px; color: #40516e; font-size: clamp(28px, 4vw, 40px); }
+        .subtitle { margin: 0; color: var(--muted); line-height: 1.6; }
+        .subtitle b { color: var(--purple-dark); }
+        .presets {
             display: flex;
-            flex-direction: column;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 18px 0;
         }
-
-        .form-group.full-width {
-            grid-column: span 2;
-        }
-
-        label {
-            font-weight: 600;
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 1rem;
-            background: white;
-            transition: 0.2s;
-        }
-
-        input:focus,
-        select:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-        .hint {
-            margin-top: 6px;
-            font-size: 0.8rem;
-            color: #6b7280;
-        }
-
-        /* =========================
-    BUTTON
-    ========================= */
-
-        .button-container {
-            margin-top: 30px;
-            text-align: center;
-        }
-
-        button {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 9px;
-            background: #2563eb;
-            color: white;
-            font-size: 1rem;
-            font-weight: 600;
+        .preset-btn, .submit-btn {
+            border: 0;
+            border-radius: 999px;
             cursor: pointer;
-            transition: 0.2s;
+            font: inherit;
+            font-weight: 700;
+            transition: transform .18s ease, box-shadow .18s ease;
         }
-
-        button:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
+        .preset-btn {
+            padding: 10px 16px;
+            background: var(--white);
+            color: #53627a;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 16px rgba(93,82,168,.07);
         }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        /* =========================
-    DISCLAIMER
-    ========================= */
-
-        .notice {
-            margin-top: 25px;
-            padding: 15px;
-            background: #fefce8;
-            border-left: 4px solid #eab308;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            color: #713f12;
-            line-height: 1.5;
-        }
-
-        /* =========================
-    FOOTER
-    ========================= */
-
-        footer {
-            text-align: center;
+        .btn-low { border-color: #bfe5e2; background: #effaf8; color: #397d76; }
+        .btn-high { border-color: #ddd4fb; background: #f6f3ff; color: #7562b7; }
+        .preset-btn:hover, .submit-btn:hover { transform: translateY(-2px); }
+        .form-card {
+            display: grid;
+            grid-template-rows: minmax(0, 1fr) auto;
+            gap: 14px;
+            height: min(62vh, 620px);
+            min-height: 420px;
             padding: 20px;
-            color: #6b7280;
-            font-size: 0.85rem;
+            border: 1px solid rgba(223,231,245,.9);
+            border-radius: 24px;
+            background: rgba(255,255,255,.88);
+            box-shadow: 0 16px 40px rgba(93,82,168,.09);
+            backdrop-filter: blur(10px);
         }
-
-        /* =========================
-    MOBILE
-    ========================= */
-
-        @media (max-width: 650px) {
-
-            header {
-                padding: 30px 18px 60px;
-            }
-
-            header h1 {
-                font-size: 1.5rem;
-            }
-
-            .container {
-                padding: 0 12px;
-            }
-
+        .form-sections {
+            min-height: 0;
+            display: grid;
+            gap: 16px;
+            overflow-y: auto;
+            padding-right: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: #b9c9ef transparent;
+        }
+        .form-sections::-webkit-scrollbar { width: 8px; }
+        .form-sections::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: #b9c9ef;
+        }
+        .section {
+            margin: 0;
+            padding: 18px;
+            border: 1px solid #edf1f8;
+            border-radius: 18px;
+            background: rgba(248,251,255,.82);
+        }
+        .section legend {
+            padding: 0 8px;
+            color: #5d52a8;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+        .field {
+            min-width: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #53627a;
+        }
+        input, select {
+            width: 100%;
+            height: 44px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            background: #fbfdff;
+            color: var(--ink);
+            transition: border .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+        input:focus, select:focus {
+            border-color: var(--sky-strong);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(137,191,245,.16);
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            margin-top: 0;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #91c7f1, #9b8be2);
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(131,116,216,.22);
+        }
+        @media (max-width: 600px) {
+            body { padding: 18px 12px; }
+            .hero, .form-card { border-radius: 18px; }
+            .hero { padding: 22px 20px; }
+            .form-card, .section { padding: 14px; }
             .form-card {
-                padding: 22px 18px;
+                height: 68vh;
+                min-height: 440px;
             }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 18px;
-            }
-
-            .form-group.full-width {
-                grid-column: span 1;
-            }
-
-            input,
-            select {
-                padding: 12px;
-            }
+            .grid { grid-template-columns: 1fr; }
         }
     </style>
-
 </head>
-
 <body>
+    <main class="page">
+        <header class="hero">
+            <h1>Dự đoán Nguy cơ Tiểu đường</h1>
+            <p class="subtitle">So sánh kết quả từ 4 mô hình: <b>MLP NumPy, CNN PyTorch, CNN TensorFlow, CNN NumPy</b>.</p>
+        </header>
 
-    <header>
-        <h1>Hệ thống dự đoán nguy cơ tiểu đường</h1>
+        <div class="presets">
+            <button type="button" class="preset-btn btn-low" onclick="fillSample('low')">Điền mẫu 1: Nguy cơ thấp</button>
+            <button type="button" class="preset-btn btn-high" onclick="fillSample('high')">Điền mẫu 2: Nguy cơ cao</button>
+        </div>
 
-        <p>
-            Nhập các thông tin sức khỏe cơ bản để hệ thống sử dụng mô hình
-            Machine Learning dự đoán nguy cơ mắc bệnh tiểu đường.
-        </p>
-    </header>
+        <form action="/result" method="POST" id="predictForm" class="form-card">
+            <div class="form-sections">
+            <fieldset class="section">
+                <legend>Thông tin cơ bản</legend>
+                <div class="grid">
+                    {% for col in numeric_category if col in ['Age', 'BMI', 'Sleep_Hours'] %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <input type="number" step="any" name="{{ col }}" id="{{ col }}" value="0" required>
+                    </div>
+                    {% endfor %}
 
-    <main class="container">
-
-        <section class="form-card">
-            <h2>Thông tin cá nhân và sức khỏe</h2>
-            <p class="form-description">
-                Vui lòng nhập đầy đủ các thông tin bên dưới để nhận kết quả dự đoán.
-            </p>
-
-            <!-- =========================
-                FORM
-            ========================== -->
-
-            <form action="/result" method="POST">
-
-                <div class="form-grid">
-                    <!-- Gender -->
-                    <div class="form-group">
-                        <label for="gender">Giới tính</label>
-                        <select id="gender" name="gender" required>
-                            <option value="" disabled selected>
-                                Chọn giới tính
-                            </option>
-                            <option value="Female"> Nữ </option>
-                            <option value="Male"> Nam </option>
+                    {% for col in encode_category if col in ['Gender', 'Work_Type', 'Smoking_Status'] %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <select name="{{ col }}" id="{{ col }}">
+                            {% if col == 'Gender' %}
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            {% elif col == 'Work_Type' %}
+                                <option value="Office">Office</option>
+                                <option value="Manual">Manual</option>
+                                <option value="Sedentary">Sedentary</option>
+                                <option value="Student">Student</option>
+                            {% elif col == 'Smoking_Status' %}
+                                <option value="Never">Never</option>
+                                <option value="Former">Former</option>
+                                <option value="Current">Current</option>
+                            {% endif %}
                         </select>
                     </div>
+                    {% endfor %}
 
-
-                    <!-- Age -->
-                    <div class="form-group">
-                        <label for="age"> Tuổi </label>
-                        <input type="number" id="age" name="age" min="1" max="120" placeholder="Ví dụ: 35" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="race">Chủng tộc</label>
-                        <select id="race" name="race" required>
-                            <option value="" disabled selected>Chọn chủng tộc</option>
-                            <option value="AfricanAmerican">African American</option>
-                            <option value="Asian">Asian</option>
-                            <option value="Caucasian">Caucasian</option>
-                            <option value="Hispanic">Hispanic</option>
-                            <option value="Other">Other</option>
+                    {% for col in ordinal_category if col == 'Residence_Type' %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <select name="{{ col }}" id="{{ col }}">
+                            <option value="Rural">Rural</option>
+                            <option value="Urban">Urban</option>
                         </select>
                     </div>
-
-                    <!-- Hypertension -->
-                    <div class="form-group">
-                        <label for="hypertension"> Tăng huyết áp </label>
-
-                        <select id="hypertension" name="hypertension" required>
-                            <option value="" disabled selected>
-                                Chọn tình trạng
-                            </option>
-                            <option value="0"> Không </option>
-                            <option value="1"> Có </option>
-                        </select>
-                    </div>
-
-                    <!-- Heart Disease -->
-                    <div class="form-group">
-                        <label for="heart_disease"> Bệnh tim </label>
-
-                        <select id="heart_disease" name="heart_disease" required>
-
-                            <option value="" disabled selected>
-                                Chọn tình trạng
-                            </option>
-
-                            <option value="0">
-                                Không
-                            </option>
-
-                            <option value="1">
-                                Có
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- Smoking -->
-
-                    <div class="form-group full-width">
-
-                        <label for="smoking_history">
-                            Tiền sử hút thuốc
-                        </label>
-
-                        <select id="smoking_history" name="smoking_history" required>
-
-                            <option value="" disabled selected>
-                                Chọn tiền sử hút thuốc
-                            </option>
-
-                            <option value="No Info">
-                                Không có thông tin
-                            </option>
-
-                            <option value="never">
-                                Chưa từng hút
-                            </option>
-
-                            <option value="former">
-                                Đã từng hút
-                            </option>
-
-                            <option value="current">
-                                Đang hút
-                            </option>
-
-                            <option value="ever">
-                                Đã từng hút
-                            </option>
-
-                            <option value="not current">
-                                Hiện không hút
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- BMI -->
-
-                    <div class="form-group">
-
-                        <label for="bmi">
-                            Chỉ số BMI
-                        </label>
-
-                        <input type="number" id="bmi" name="bmi" step="0.1" min="1" max="100" placeholder="Ví dụ: 24.5"
-                            required>
-
-                        <span class="hint">
-                            Chỉ số khối cơ thể
-                        </span>
-
-                    </div>
-
-
-                    <!-- HbA1c -->
-                    <div class="form-group">
-
-                        <label for="hbA1c_level">HbA1c Level</label>
-
-                        <input type="number" id="hbA1c_level" name="hbA1c_level" step="0.1" min="1" max="20"
-                            placeholder="Ví dụ: 5.5" required>
-                        <span class="hint">
-                            Chỉ số đường huyết trung bình
-                        </span>
-
-                    </div>
-
-
-                    <!-- Blood Glucose -->
-                    <div class="form-group full-width">
-
-                        <label for="blood_glucose_level">
-                            Blood Glucose Level
-                        </label>
-                        <input type="number" id="blood_glucose_level" name="blood_glucose_level" step="1" min="1"
-                            max="500" placeholder="Ví dụ: 120" required>
-
-                        <span class="hint">
-                            Nồng độ glucose trong máu
-                        </span>
-
-                    </div>
-
+                    {% endfor %}
                 </div>
+            </fieldset>
 
-                <!-- =========================
-                    SUBMIT
-                ========================== -->
-
-                <div class="button-container">
-                    <button type="submit">
-                        Dự đoán nguy cơ
-                    </button>
+            <fieldset class="section">
+                <legend>Chỉ số sức khỏe</legend>
+                <div class="grid">
+                    {% for col in numeric_category if col not in ['Age', 'BMI', 'Sleep_Hours'] %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <input type="number" step="any" name="{{ col }}" id="{{ col }}" value="0" required>
+                    </div>
+                    {% endfor %}
                 </div>
+            </fieldset>
 
-                <!-- =========================
-                    NOTICE
-                ========================== -->
-
-                <div class="notice">
-                    <strong>Lưu ý:</strong>
-                    Kết quả dự đoán và các khuyến nghị chỉ mang tính chất tham khảo,
-                    được tạo dựa trên mô hình Machine Learning và dữ liệu huấn luyện.
-                    Hệ thống không thay thế cho việc chẩn đoán hoặc tư vấn từ chuyên gia y tế.
+            <fieldset class="section">
+                <legend>Thói quen và lối sống</legend>
+                <div class="grid">
+                    {% for col in ordinal_category if col in ['Physical_Activity_Level', 'Sugar_Intake_Level', 'Stress_Level', 'Diet_Quality', 'Alcohol_Consumption', 'Medication_Adherence'] %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <select name="{{ col }}" id="{{ col }}">
+                            {% if col in ['Physical_Activity_Level', 'Sugar_Intake_Level', 'Stress_Level'] %}
+                                <option value="Low">Low</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="High">High</option>
+                            {% elif col == 'Diet_Quality' %}
+                                <option value="Poor">Poor</option>
+                                <option value="Average">Average</option>
+                                <option value="Healthy">Healthy</option>
+                            {% elif col == 'Alcohol_Consumption' %}
+                                <option value="Never">Never</option>
+                                <option value="Occasionally">Occasionally</option>
+                                <option value="Frequently">Frequently</option>
+                            {% else %}
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    {% endfor %}
                 </div>
+            </fieldset>
 
-            </form>
-        </section>
+            <fieldset class="section">
+                <legend>Tiền sử và tình trạng bệnh lý</legend>
+                <div class="grid">
+                    {% for col in ordinal_category if col not in ['Residence_Type', 'Physical_Activity_Level', 'Sugar_Intake_Level', 'Stress_Level', 'Diet_Quality', 'Alcohol_Consumption', 'Medication_Adherence'] %}
+                    <div class="field">
+                        <label for="{{ col }}">{{ col }}</label>
+                        <select name="{{ col }}" id="{{ col }}">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            {% set ns = namespace(count=0) %}
+            {% for col in encode_category if col not in ['Gender', 'Work_Type', 'Smoking_Status'] %}
+                {% if ns.count == 0 %}
+                <fieldset class="section">
+                    <legend>Thông tin khác</legend>
+                    <div class="grid">
+                {% endif %}
+                {% set ns.count = ns.count + 1 %}
+                <div class="field">
+                    <label for="{{ col }}">{{ col }}</label>
+                    <select name="{{ col }}" id="{{ col }}">
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            {% endfor %}
+            {% if ns.count > 0 %}
+                    </div>
+                </fieldset>
+            {% endif %}
+            </div>
+
+            <button type="submit" class="submit-btn">Dự đoán bằng cả 4 mô hình</button>
+        </form>
     </main>
 
+    <script>
+        const samples = {
+            low: {
+                Age: 26, BMI: 21.5, HbA1c_Level: 4.9, Fasting_Blood_Glucose: 85,
+                Blood_Glucose_Level: 90, Systolic_BP: 112, Diastolic_BP: 72,
+                Cholesterol_Level: 165, Sleep_Hours: 8,
+                Physical_Activity_Level: "High", Diet_Quality: "Healthy",
+                Sugar_Intake_Level: "Low", Stress_Level: "Low",
+                Alcohol_Consumption: "Never", Doctor_Consultation_Needed: "No",
+                Heart_Disease: "No", Fatty_Liver: "No", PCOS: "No",
+                Family_History_Diabetes: "No", Hypertension: "No",
+                Medication_Adherence: "Yes", Residence_Type: "Rural",
+                Gender: "Female", Smoking_Status: "Never"
+            },
+            high: {
+                Age: 62, BMI: 33.8, HbA1c_Level: 8.6, Fasting_Blood_Glucose: 195,
+                Blood_Glucose_Level: 240, Systolic_BP: 152, Diastolic_BP: 96,
+                Cholesterol_Level: 265, Sleep_Hours: 5,
+                Physical_Activity_Level: "Low", Diet_Quality: "Poor",
+                Sugar_Intake_Level: "High", Stress_Level: "High",
+                Alcohol_Consumption: "Frequently", Doctor_Consultation_Needed: "Yes",
+                Heart_Disease: "Yes", Fatty_Liver: "Yes", PCOS: "No",
+                Family_History_Diabetes: "Yes", Hypertension: "Yes",
+                Medication_Adherence: "No", Residence_Type: "Urban",
+                Gender: "Male", Smoking_Status: "Current"
+            }
+        };
 
-    <!-- =========================
-        FOOTER
-    ========================== -->
-    <footer>
-        Diabetes Prediction System · Machine Learning Project
-    </footer>
-
+        function fillSample(type) {
+            const data = samples[type];
+            for (const [key, val] of Object.entries(data)) {
+                const el = document.getElementById(key);
+                if (el) el.value = val;
+            }
+        }
+    </script>
 </body>
-
 </html>
